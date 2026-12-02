@@ -1,5 +1,6 @@
 import { MessageCircle, Plus, Send, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { htmlPreview } from '../app/environment'
 import type { FormEvent } from 'react'
 import { Heading, Issue } from '../app/ui'
 import type { Update } from '../app/state'
@@ -73,7 +74,9 @@ export default function Mentor({ history, update, selectedId, context, suggested
     <div className="disclosure">
       <MessageCircle size={21} aria-hidden="true" />
       <div><strong>This demo uses scripted responses. No live AI is connected.</strong>
-        <p>The intended mentor is an AI chatbot. These replies support learning. Your conversations stay in this browser on this device.</p></div>
+        <p>The intended mentor is an AI chatbot. These replies support learning. {htmlPreview
+          ? 'Conversations are kept for this preview session.'
+          : 'Your conversations stay in this browser on this device.'}</p></div>
     </div>
     <div className="mentor-grid">
       <section className="card chat" aria-labelledby="chat-title">

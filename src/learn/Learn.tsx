@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Clock3, FlaskConical, MessageCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { htmlPreview } from '../app/environment'
 import { ActionLink, Heading, Issue, ProgressBar, Reflection } from '../app/ui'
 import type { Drafts, Update } from '../app/state'
 import { shortDate } from '../scenario'
@@ -124,7 +125,7 @@ export default function Learn({ segments, learning, update, drafts, offlineReady
     <section className="card info-card" aria-label="Learning path progress">
       <div className="info-heading">
         <strong>{progress.count} of {progress.total} lessons complete</strong>
-        <a href="#/offline" className="text-action">{offlineReady ? 'Available offline' : 'Offline availability'} <ArrowRight size={16} aria-hidden="true" /></a>
+        {!htmlPreview && <a href="#/offline" className="text-action">{offlineReady ? 'Available offline' : 'Offline availability'} <ArrowRight size={16} aria-hidden="true" /></a>}
       </div>
       <ProgressBar {...progress} label="Learning path progress" />
     </section>

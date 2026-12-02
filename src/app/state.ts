@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { readRecord, updateRecord } from '../storage/profile'
 import type { ProfileDatabase, ProfileRecord, RecordName } from '../storage/profile'
+import { htmlPreview } from './environment'
 
 type RecordValue<K extends RecordName> = ProfileRecord<K>
 export type Update<K extends RecordName> = (change: (record: RecordValue<K>) => RecordValue<K>) => Promise<RecordValue<K>>
@@ -13,7 +14,8 @@ export function useRecord<K extends RecordName>(db: ProfileDatabase, name: K, in
 
   useEffect(() => {
     let active = true
-    const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('venture-lab-profile')
+    const channel = !htmlPreview && typeof BroadcastChannel !== 'undefined'
+      ? new BroadcastChannel('venture-lab-profile') : null
     outgoing.current = channel
     const refresh = () => {
       const revision = writeRevision.current
@@ -50,9 +52,11 @@ export function useRecord<K extends RecordName>(db: ProfileDatabase, name: K, in
   return { record, update, readError }
 }
 
+const saved = htmlPreview ? 'Saved for this preview' : 'Saved on this device'
+
 interface Draft {
   value: string
-  status: 'Saving…' | 'Saved on this device' | 'Save failed'
+  status: 'Saving…' | typeof saved | 'Save failed'
   persist: () => Promise<unknown>
   job?: Promise<void>
 }
@@ -66,7 +70,7 @@ export function useDrafts() {
     active.current.set(key, draft)
     rerender((revision) => revision + 1)
     draft.job = Promise.resolve().then(persist).then(
-      () => { draft.status = 'Saved on this device' },
+      () => { draft.status = saved },
       () => { draft.status = 'Save failed' },
     ).then(() => {
       draft.job = undefined
@@ -78,8 +82,8 @@ export function useDrafts() {
   function get(key: string, stored = '') {
     const draft = active.current.get(key)
     return {
-      value: draft && draft.status !== 'Saved on this device' ? draft.value : stored,
-      status: draft?.status ?? (stored ? 'Saved on this device' : ''),
+      value: draft && draft.status !== saved ? draft.value : stored,
+      status: draft?.status ?? (stored ? saved : ''),
       retry: draft?.status === 'Save failed' ? () => save(key, draft.value, draft.persist) : undefined,
     }
   }

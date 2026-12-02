@@ -16,6 +16,7 @@ import { openProfile, readRecord } from '../storage/profile'
 import type { ProfileDatabase } from '../storage/profile'
 import { useDrafts, useRecord } from './state'
 import { Issue } from './ui'
+import { htmlPreview } from './environment'
 
 const Learn = lazy(() => import('../learn/Learn'))
 const Mentor = lazy(() => import('../mentor/Mentor'))
@@ -74,16 +75,19 @@ function Shell({ active, offline, children }: {
             <Icon size={19} aria-hidden="true" /> <span>{title}</span>
           </a>)}
         </nav>
-        <a href="#/offline" className="offline-link" aria-label="Offline access" aria-current={active === 'offline' ? 'page' : undefined}>
+        {!htmlPreview && <a href="#/offline" className="offline-link" aria-label="Offline access" aria-current={active === 'offline' ? 'page' : undefined}>
           {offline.online ? <Download size={18} aria-hidden="true" /> : <WifiOff size={18} aria-hidden="true" />}
           <span>{offline.online ? 'Offline access' : 'Offline'}</span>
-        </a>
+        </a>}
       </div>
     </header>
-    <main className="container" id="main-content" tabIndex={-1} ref={main}>{children}</main>
+    <main className="container" id="main-content" tabIndex={-1} ref={main}>
+      {htmlPreview && <p className="connection-status">HTML preview. Progress lasts until you reload or close this page.</p>}
+      {children}
+    </main>
     <footer className="footer">
       <span>Venture Lab</span>
-      <span>Progress is saved in this browser. Clearing browser storage can erase your work.</span>
+      {!htmlPreview && <span>Progress is saved in this browser. Clearing browser storage can erase your work.</span>}
     </footer>
   </>
 }
@@ -177,14 +181,14 @@ function Loaded({ initial, offline, route }: { initial: Initial; offline: Offlin
         {...{ drafts, form }} change={(key, value) => setForm((previous) => ({ ...previous, [key]: value }))} />
       break
     case 'offline':
-      page = <Offline offline={offline} />
+      page = htmlPreview ? <Dashboard learning={learning.record} business={business.record} /> : <Offline offline={offline} />
       break
     default:
       page = <Dashboard learning={learning.record} business={business.record} />
   }
 
   return <Shell active={area} offline={offline}>
-    {!offline.online && <p className="connection-status" role="status"><WifiOff size={17} aria-hidden="true" />
+    {!htmlPreview && !offline.online && <p className="connection-status" role="status"><WifiOff size={17} aria-hidden="true" />
       {offline.download === 'ready' ? 'You’re offline. The core experience is available.' : 'You’re offline. Download the core experience when you reconnect.'}
     </p>}
     {offline.waiting && <div className="update-banner" role="status">

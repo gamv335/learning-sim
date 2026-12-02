@@ -14,6 +14,12 @@ npm run dev
 
 Open the local URL printed in the terminal. Select **Continue Learning** to start a lesson or **Simulate** to place your first stock order. Press **Ctrl+C** in the terminal when you finish.
 
+## Export a single HTML file
+
+Run `npm run export:html` from the project folder. Open `exports/venture-lab.html` directly in Safari or share the file. It includes the app, styles, font and images. Lesson, chat and simulation progress lasts until you reload or close the page.
+
+To export the installable app for a web host, run `npm run build` and upload the entire `dist` folder. Serve it over HTTPS so the service worker can provide offline access and the app can retain progress between visits.
+
 ## Try the offline download
 
 Select Node 22 with `nvm use` if you have opened a new terminal. Check with `node --version` before building.

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { htmlPreview } from '../app/environment'
 
 type Download = 'checking' | 'available' | 'downloading' | 'ready' | 'error' | 'unsupported'
 type WorkerCommand = 'STATUS' | 'DOWNLOAD'
@@ -21,7 +22,7 @@ function ask(worker: ServiceWorker, type: WorkerCommand) {
 }
 
 export function useOffline() {
-  const workerApi = import.meta.env.PROD ? navigator.serviceWorker : undefined
+  const workerApi = import.meta.env.PROD && !htmlPreview ? navigator.serviceWorker : undefined
   const [online, setOnline] = useState(navigator.onLine)
   const [download, setDownload] = useState<Download>(workerApi ? 'checking' : 'unsupported')
   const [registrationAttempt, setRegistrationAttempt] = useState(0)

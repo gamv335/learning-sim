@@ -12,6 +12,8 @@
     "dev": "vite",
     "prebuild": "node scripts/check-node.js",
     "build": "tsc --noEmit && vite build",
+    "preexport:html": "node scripts/check-node.js",
+    "export:html": "tsc --noEmit && node scripts/export-html.js",
     "prepreview": "node scripts/check-node.js",
     "preview": "vite preview",
     "lint": "eslint .",
